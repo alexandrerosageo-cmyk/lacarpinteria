@@ -216,6 +216,51 @@ function stopTour(){if(tour){clearTimeout(tour);tour=null;press(tTour,false);tTo
 function stepTour(k){goView(k);tour=setTimeout(()=>stepTour((k+1)%VIEWS.length),VIEWS[k].ms||4500);}
 tTour.onclick=()=>{if(tour)stopTour();else{press(tTour,true);tTour.textContent='■ Parar tour';stepTour(0);}};
 
+/* ---------- medidas (cotas em 3D) ---------- */
+const medG=new THREE.Group();medG.visible=false;scene.add(medG);let medFeito=false;
+const tMed=tog('tMed','📏 Ver medidas');
+const cm=m=>{const v=Math.round(m*1000)/10;return (Number.isInteger(v)?String(v):v.toFixed(1).replace('.',','))+' cm';};
+function lbl(t,p,cor){const c=document.createElement('canvas'),x=c.getContext('2d'),f=40,ft='600 '+f+'px Poppins,system-ui,sans-serif';x.font=ft;
+  const w=Math.ceil(x.measureText(t).width)+30;c.width=w;c.height=f+24;x.font=ft;x.fillStyle=cor||'#1f3a2e';
+  const r=14;x.beginPath();x.moveTo(r,0);x.arcTo(w,0,w,c.height,r);x.arcTo(w,c.height,0,c.height,r);x.arcTo(0,c.height,0,0,r);x.arcTo(0,0,w,0,r);x.fill();
+  x.fillStyle='#fff';x.textBaseline='middle';x.fillText(t,15,c.height/2+2);
+  const tx=new THREE.CanvasTexture(c);tx.minFilter=THREE.LinearFilter;
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tx,depthTest:false,transparent:true,sizeAttenuation:false}));
+  const H=.032;s.scale.set(H*w/c.height,H,1);s.position.set(...p);s.renderOrder=1000;medG.add(s);}
+const medMat={a:new THREE.LineBasicMaterial({color:0x1f3a2e,depthTest:false,transparent:true}),b:new THREE.LineBasicMaterial({color:0x9a6b1f,depthTest:false,transparent:true})};
+function cota(a,b,tk,t,k){const v=[],T=tk.map(q=>q*.035);const add=(p,q)=>v.push(...p,...q);
+  add(a,b);add(a.map((q,i)=>q-T[i]),a.map((q,i)=>q+T[i]));add(b.map((q,i)=>q-T[i]),b.map((q,i)=>q+T[i]));
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+  const l=new THREE.LineSegments(g,k?medMat.b:medMat.a);l.renderOrder=999;medG.add(l);
+  lbl(t,a.map((q,i)=>(q+b[i])/2),k?'#9a6b1f':'#1f3a2e');}
+function montarMedidas(){medFeito=true;
+  /* sala por dentro */
+  const z1=.02;cota([R.x0,R.y0+.06,z1],[R.x1,R.y0+.06,z1],[0,1,0],'Largura '+cm(R.x1-R.x0));
+  cota([R.x0+.06,R.y0,z1],[R.x0+.06,R.y1,z1],[1,0,0],'Fundo '+cm(R.y1-R.y0));
+  cota([R.x1-.06,R.y1-.06,0],[R.x1-.06,R.y1-.06,R.h],[1,0,0],'Pé-direito '+cm(R.h));
+  /* móveis: blocos de peças encostadas */
+  const bx=P.mdf.concat(P.metalon).map(a=>({mn:[a[0],a[1],a[2]],mx:[a[0]+a[3],a[1]+a[4],a[2]+a[5]],a}));
+  const par=bx.map((_,i)=>i),f=i=>par[i]===i?i:(par[i]=f(par[i])),g=.03;
+  for(let i=0;i<bx.length;i++)for(let j=i+1;j<bx.length;j++){const A=bx[i],B=bx[j];if([0,1,2].every(k=>A.mn[k]<=B.mx[k]+g&&B.mn[k]<=A.mx[k]+g))par[f(i)]=f(j);}
+  const cl={};bx.forEach((b,i)=>(cl[f(i)]=cl[f(i)]||[]).push(b));
+  const blocos=Object.values(cl).map(L=>{const mn=[0,1,2].map(k=>Math.min(...L.map(b=>b.mn[k]))),mx=[0,1,2].map(k=>Math.max(...L.map(b=>b.mx[k])));return{L,mn,mx,d:mx.map((v,k)=>v-mn[k])}})
+    .filter(b=>Math.max(...b.d)>=.4).sort((a,b)=>b.d[0]*b.d[1]*b.d[2]-a.d[0]*a.d[1]*a.d[2]).slice(0,4);
+  const cx=(R.x0+R.x1)/2;
+  for(const b of blocos){const o=.07,dir=(b.mn[0]+b.mx[0])/2>cx?-1:1,xs=dir<0?b.mn[0]-o:b.mx[0]+o;
+    if(b.d[0]>=.3)cota([b.mn[0],b.mn[1],b.mx[2]+o],[b.mx[0],b.mn[1],b.mx[2]+o],[0,0,1],cm(b.d[0]),1);
+    if(b.d[1]>=.3)cota([xs,b.mn[1],b.mx[2]+o],[xs,b.mx[1],b.mx[2]+o],[0,0,1],cm(b.d[1]),1);
+    if(b.d[2]>=.3)cota([xs,b.mn[1],b.mn[2]],[xs,b.mn[1],b.mx[2]],[1,0,0],cm(b.d[2]),1);
+    /* vãos entre prateleiras (peças deitadas) */
+    const pr=b.L.filter(q=>q.a[5]<=.045&&q.a[3]>=.2&&q.a[4]>=.15).sort((p,q)=>p.mn[2]-q.mn[2]),pilhas=[];
+    for(const p of pr){const s=pilhas.find(S=>{const q=S[S.length-1],ox=Math.min(p.mx[0],q.mx[0])-Math.max(p.mn[0],q.mn[0]),oy=Math.min(p.mx[1],q.mx[1])-Math.max(p.mn[1],q.mn[1]);
+      return ox>.5*Math.min(p.a[3],q.a[3])&&oy>.5*Math.min(p.a[4],q.a[4])});if(s){if(p.mn[2]-s[s.length-1].mx[2]>.05)s.push(p)}else pilhas.push([p]);}
+    const feitos=[];for(const S of pilhas.sort((p,q)=>q.length-p.length).slice(0,2)){if(S.length<2)continue;const q0=S.reduce((m,p)=>p.a[3]<m.a[3]?p:m,S[0]),x=(q0.mn[0]+q0.mx[0])/2,y=Math.min(...S.map(p=>p.mn[1]))-.02;
+      const zs=[];if(S[0].mn[2]>.12)zs.push([b.mn[2],S[0].mn[2]]);for(let i=0;i+1<S.length;i++)zs.push([S[i].mx[2],S[i+1].mn[2]]);
+      for(const [za,zb] of zs)if(zb-za>.06&&!feitos.some(f=>Math.abs(f[0]-za)<.02&&Math.abs(f[1]-zb)<.02)){feitos.push([za,zb]);cota([x,y,za],[x,y,zb],[1,0,0],'vão '+cm(zb-za))}}}
+}
+function setMed(on){if(on&&!medFeito)montarMedidas();medG.visible=on;press(tMed,on);tMed.textContent=on?'📏 Esconder medidas':'📏 Ver medidas';}
+tMed.onclick=()=>setMed(!medG.visible);
+
 /* ---------- caminhar: área livre (retângulos) + passagem pela porta ---------- */
 function canBe(x,y){
   if(y<R.y0-W-.2) return x>-6&&x<8&&y>-8;
