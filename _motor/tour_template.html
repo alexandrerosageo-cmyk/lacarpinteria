@@ -220,6 +220,7 @@ tTour.onclick=()=>{if(tour)stopTour();else{press(tTour,true);tTour.textContent='
 function canBe(x,y){
   if(y<R.y0-W-.2) return x>-6&&x<8&&y>-8;
   if(y<R.y0+.05) return doorA>1.2&&x>dx0+.12&&x<dx1-.12;
+  if(P.grade&&P.grade.r&&!P.grade.b){let v=0,o='';for(const n of P.grade.r.split(','))o+=(v?'1':'0').repeat(+n),v^=1;P.grade.b=o;}
   if(P.grade){const G=P.grade,i=Math.floor((x-G.x0)/G.s),j=Math.floor((y-G.y0)/G.s);return i>=0&&j>=0&&i<G.nx&&j<G.ny&&G.b.charCodeAt(j*G.nx+i)===49;}
   return (P.livre||[]).some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
 }
