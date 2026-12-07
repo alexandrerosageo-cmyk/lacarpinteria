@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>__TITLE__ · La Carpintería</title>
+<meta name="description" content="Projeto 3D La Carpintería — móveis sob medida em MDF e estrutura metálica.">
+<meta name="theme-color" content="#1f3a2e">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f3a2e'/%3E%3Cpath d='M18 14v34h20' fill='none' stroke='%23c9a46c' stroke-width='7'/%3E%3Cpath d='M50 24a13 13 0 1 0 0 16' fill='none' stroke='%23f3ede2' stroke-width='6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== PADRÃO TOUR LA CARPINTERÍA v1 =====
+   Marca: Floresta #1f3a2e + carvalho #c9a46c, símbolo LC, Poppins. Só a marca La Carpintería.
+   Tela cheia 3D, cartão da marca no topo, vistas (chips) e botões embaixo, WhatsApp. */
+:root{--fl:#1f3a2e;--cv:#c9a46c;--ink:#1d1f1c;--panel:rgba(255,255,255,.9);--line:rgba(31,58,46,.16);--bg:#e9e6df}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:14px/1.4 Poppins,system-ui,sans-serif}
+button,a{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--cv);outline-offset:2px}
+#v{position:fixed;inset:0;touch-action:none}#v canvas{display:block;width:100%;height:100%}
+.top{position:fixed;left:12px;top:12px;right:12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;pointer-events:none}
+.card{pointer-events:auto;background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:16px;padding:10px 14px;box-shadow:0 6px 24px rgba(0,0,0,.12)}
+.brand{display:flex;gap:12px;align-items:center}
+.brand svg{flex:none;width:44px;height:44px}
+.bn{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--fl);font-weight:600;margin:0}
+h1{margin:1px 0 0;font-size:18px;line-height:1.15;font-weight:700;color:var(--fl)}
+.sub{margin:2px 0 0;font-size:12px;opacity:.72}
+.rt{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
+#hint{font-size:12px;max-width:250px}#hint b{font-weight:600}
+.wa{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:0 16px;border-radius:999px;background:var(--fl);color:#fff;text-decoration:none;font-weight:600;box-shadow:0 6px 20px rgba(31,58,46,.35)}
+.wa svg{width:18px;height:18px}
+.bot{position:fixed;left:0;right:0;bottom:0;padding:0 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.chips,.row{pointer-events:auto;display:flex;gap:8px;overflow-x:auto;padding:2px;scrollbar-width:none}
+.chips::-webkit-scrollbar,.row::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);white-space:nowrap;font-weight:600}
+.chip.on{background:var(--fl);border-color:var(--fl);color:#fff}
+.tog{flex:none;white-space:nowrap;min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--panel);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tog[aria-pressed=true]{border-color:var(--cv);box-shadow:inset 0 0 0 2px var(--cv)}
+.pad{position:fixed;right:14px;bottom:150px;display:none;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(3,52px);gap:6px;touch-action:none}
+.pad.show{display:grid}
+.pad button{border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:20px;user-select:none;-webkit-user-select:none;touch-action:none}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .r{grid-column:3;grid-row:2}.pad .d{grid-column:2;grid-row:3}
+#load{position:fixed;inset:0;display:grid;place-items:center;background:var(--fl);color:#f3ede2;font-weight:600;transition:opacity .5s;text-align:center}
+#load svg{width:72px;height:72px;display:block;margin:0 auto 12px}
+#load.done{opacity:0;pointer-events:none}
+@media(max-width:640px){h1{font-size:16px}.sub{font-size:11px}#hint{display:none}.brand svg{width:38px;height:38px}.wa span{display:none}.wa{padding:0 12px}.pad{bottom:140px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><symbol id="lc" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1f3a2e"/><path d="M18 14v34h20" fill="none" stroke="#c9a46c" stroke-width="7" stroke-linecap="square"/><path d="M50 24a13 13 0 1 0 0 16" fill="none" stroke="#f3ede2" stroke-width="6" stroke-linecap="round"/></symbol></svg>
+<div id="v"></div>
+<div class="top">
+  <div class="card brand"><svg><use href="#lc"/></svg><div><p class="bn">La Carpintería</p><h1 id="ttl"></h1><p class="sub" id="sub"></p></div></div>
+  <div class="rt"><a class="wa" id="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2l-.4-.2z"/></svg><span>Falar no WhatsApp</span></a>
+  <div class="card" id="hint">Arraste para girar · pinça ou roda para aproximar</div></div>
+</div>
+<div class="bot"><div class="chips" id="chips"></div><div class="row" id="row"></div></div>
+<div class="pad" id="pad">
+  <button class="u" data-k="f" aria-label="Andar para frente">▲</button>
+  <button class="l" data-k="tl" aria-label="Virar à esquerda">◀</button>
+  <button class="r" data-k="tr" aria-label="Virar à direita">▶</button>
+  <button class="d" data-k="b" aria-label="Andar para trás">▼</button>
+</div>
+<div id="load"><div><svg><use href="#lc"/></svg>La Carpintería<br><small style="opacity:.7;font-weight:400">carregando o projeto 3D…</small></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* =====================================================================
+   PROJETO — única parte que muda de um cliente para outro.
+   Medidas em metros. Origem = canto externo frente-esquerda da sala.
+   x = largura (esq→dir), y = profundidade (frente→fundo), z = altura.
+   ===================================================================== */
+const PROJETO = __PROJETO__;
+</script>
+<script>
+{
+const $=s=>document.querySelector(s), P=PROJETO, R=P.sala;
+if(!window.THREE){$('#load').innerHTML='<div>La Carpintería<br><small style="opacity:.8;font-weight:400">Não consegui carregar o 3D. Verifique a internet e abra de novo.</small></div>';throw new Error('sem three')}
+document.title=P.titulo+' · La Carpintería';
+$('#ttl').textContent=P.titulo; $('#sub').textContent=P.subtitulo;
+$('#wa').href='https://wa.me/'+P.whatsapp+'?text='+encodeURIComponent('Olá! Vi o projeto 3D "'+P.titulo+'" e quero conversar.');
+
+const host=$('#v'), renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2)); host.appendChild(renderer.domElement);
+renderer.localClippingEnabled=true;
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0xe4e7e6);
+const camera=new THREE.PerspectiveCamera(55,1,.03,200); camera.up.set(0,0,1);
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a8178,.72));
+const sun=new THREE.DirectionalLight(0xffffff,.5); sun.position.set(-3,-5,8); scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,.22); fill.position.set(4,3,5); scene.add(fill);
+const lamp=new THREE.PointLight(0xfff3e0,.5,6,1.2); lamp.position.set(R.x0+(R.x1-R.x0)/2,R.y0+(R.y1-R.y0)/2,R.h-.3); scene.add(lamp);
+
+/* ---------- materiais padrão La Carpintería ---------- */
+const lam=(c,o={})=>new THREE.MeshLambertMaterial(Object.assign({color:c,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:1,polygonOffsetUnits:1},o));
+const M={
+  mdf:lam(0xf5f3ef),        // MDF 18 Branco TX
+  metal:lam(0x1e1e1f),      // metalon 20x40 preto fosco
+  wall:lam(0xf4f2ee),       // parede branca
+  floor:lam(0xbdb6ab),      // piso
+  porta:lam(0x767a80),      // porta veneziana cinza
+  alu:lam(0xb9bdc1),        // trilho/puxador alumínio
+};
+const edge=new THREE.LineBasicMaterial({color:0x2b2926,transparent:true,opacity:.42});
+const edgeMetal=new THREE.LineBasicMaterial({color:0x6d6a66,transparent:true,opacity:.35});
+function box(w,d,h,mat,x,y,z,parent=scene,lines=true){
+  const g=new THREE.BoxGeometry(w,d,h), m=new THREE.Mesh(g,mat);
+  m.position.set(x+w/2,y+d/2,z+h/2); parent.add(m);
+  if(lines) m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),mat===M.metal?edgeMetal:edge)); return m;
+}
+const B=(a,mat,parent)=>box(a[3],a[4],a[5],mat,a[0],a[1],a[2],parent);
+function rod(a,c,r,mat,parent=scene){const A=new THREE.Vector3(...a),C=new THREE.Vector3(...c),d=C.clone().sub(A);
+  const m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),14),mat);m.position.copy(A).add(C).multiplyScalar(.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());parent.add(m);return m;}
+
+/* ---------- sala: piso, paredes, vigas, parede da frente com porta veneziana ---------- */
+const W=R.esp, glassMats=[], frontMats=[];
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshLambertMaterial({color:0xcfcac1}));
+ground.position.set(1,1,-.003); scene.add(ground);
+box(R.x1+W,R.y1+W,.004,M.floor,R.x0-W,R.y0-W,-.004,scene,false);
+const wallL=lam(0xf4f2ee), wallR=lam(0xf4f2ee), wallB=lam(0xf4f2ee); glassMats.push(wallR,wallB);
+const wallLM=box(W,R.y1-R.y0+2*W,R.h,wallL,R.x0-W,R.y0-W,0);
+box(W,R.y1-R.y0+2*W,R.h,wallR,R.x1,R.y0-W,0);
+box(R.x1-R.x0,W,R.h,wallB,R.x0,R.y1,0);
+for(const v of (R.vigas||[])) B(v,wallB);
+const frontG=new THREE.Group(); scene.add(frontG);
+const wallF=lam(0xf4f2ee), doorMat=lam(0x767a80); frontMats.push(wallF,doorMat);
+const D=R.porta, dx0=D.x, dx1=D.x+D.vao;
+box(dx0-R.x0,W,R.h,wallF,R.x0,R.y0-W,0,frontG);
+box(R.x1-dx1,W,R.h,wallF,dx1,R.y0-W,0,frontG);
+box(D.vao,W,R.h-D.alt,wallF,dx0,R.y0-W,D.alt,frontG);
+// porta veneziana 80x210 abrindo para dentro
+const hinge=new THREE.Group(); hinge.position.set(D.dobradica==='dir'?dx1-.05:dx0+.05,R.y0-.03,0); frontG.add(hinge);
+const leaf=new THREE.Group(); hinge.add(leaf); const L=.80, sgn=D.dobradica==='dir'?-1:1;
+leaf.scale.x=sgn;
+box(.08,.04,2.10,doorMat,0,0,0,leaf); box(.08,.04,2.10,doorMat,L-.08,0,0,leaf);
+box(L-.16,.04,.15,doorMat,.08,0,0,leaf); box(L-.16,.04,.10,doorMat,.08,0,2.00,leaf);
+const slatG=new THREE.BoxGeometry(L-.16,.048,.008);
+for(let z=.19;z<1.99;z+=.035){const s=new THREE.Mesh(slatG,doorMat);s.position.set(L/2,.02,z);s.rotation.x=-Math.PI/4;leaf.add(s);}
+box(.02,.12,.02,lam(0x2b2b2b),L-.07,-.04,1.02,leaf);
+// batente
+box(.03,W+.01,D.alt,lam(0xe9e7e2),dx0,R.y0-W-.005,0,frontG); box(.03,W+.01,D.alt,lam(0xe9e7e2),dx1-.03,R.y0-W-.005,0,frontG);
+
+/* ---------- móveis (do SketchUp) ---------- */
+const corM={};const matDe=c=>c==null?M.mdf:(corM[c]=corM[c]||lam(parseInt(c,16)));
+for(const a of P.mdf) B(a,matDe(a[6]));
+for(const a of P.metalon) B(a,M.metal);
+const moving={};
+for(const p of (P.portas||[])){const g=new THREE.Group();scene.add(g);let inner=g;
+  if(p.tipo==='abrir'){g.position.set(p.eixo[0],p.eixo[1],0);inner=new THREE.Group();inner.position.set(-p.eixo[0],-p.eixo[1],0);g.add(inner);}
+  for(const a of p.pecas)B(a,matDe(a[6]),inner);
+  for(const a of (p.puxador||[]))B(a,M.alu,inner); moving[p.id]={g,p,v:0};}
+for(const a of (P.trilhos||[])) B(a,M.alu);
+
+/* ---------- ambientação (biblioteca padrão) ---------- */
+const DEC={
+  caixa(x,y,z,w,d,h,cor){box(w,d,h-.02,lam(cor,{transparent:true,opacity:.88}),x,y,z,scene,false);box(w+.01,d+.01,.022,lam(0xe9e9e6),x-.005,y-.005,z+h-.022);},
+  mala(x,y,z,w,d,h,cor,rot=0){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.z=rot;scene.add(g);
+    box(w,d,h,lam(cor),0,0,0,g);box(.012,d*.5,.03,lam(0x2a2a2a),w/2-.006,d*.25,h,g,false);
+    box(w+.004,d+.004,.012,lam(0x333333),-.002,-.002,h*.5,g,false);},
+  livros(x,y,z,n,alongY){const C=[0x2f4858,0x8a5a44,0xb7a58b,0x6d7f5b,0x9e3d3d,0x4b5d7a,0xd2c2a8,0x5a4a6b];
+    for(let i=0;i<n;i++){const t=.03+(i%3)*.006,h=.22+(i%4)*.02;
+      if(alongY)box(.17,t,h,lam(C[i%8]),x,y+i*(t+.003),z,scene,false);else box(t,.17,h,lam(C[i%8]),x+i*(t+.003),y,z,scene,false);}},
+  vaso(x,y,z){const p=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,.12,16),lam(0xd8cfc0));p.rotation.x=Math.PI/2;p.position.set(x,y,z+.06);scene.add(p);
+    const f=new THREE.Mesh(new THREE.SphereGeometry(.09,12,10),lam(0x5d7d4e));f.position.set(x,y,z+.2);f.scale.z=1.2;scene.add(f);},
+  escada(x,y,rot){const g=new THREE.Group();g.rotation.order='ZYX';g.rotation.z=rot;g.rotation.x=.09;g.position.set(x,y,0);scene.add(g);
+    const lm=lam(0xc4c8cc),lf=lam(0x3a3a3a);box(.035,.025,1.62,lm,0,0,0,g);box(.035,.025,1.62,lm,.415,0,0,g);
+    for(let i=0;i<5;i++)box(.38,.075,.022,lm,.035,.02,.30+i*.26,g);box(.45,.10,.03,lf,0,-.03,1.62,g);},
+  aspirador(x,y,z){const m=new THREE.Mesh(new THREE.CylinderGeometry(.12,.13,.16,20),lam(0x3c6e8f));m.rotation.x=Math.PI/2;m.position.set(x,y,z+.08);scene.add(m);
+    rod([x,y,z+.16],[x+.02,y+.05,z+.95],.014,lam(0x9aa0a6));},
+  cabide(x,y0,y1,z){rod([x,y0,z],[x,y1,z],.012,M.alu);const C=[0x2f4858,0xb7a58b,0x9e3d3d,0x6d7f5b,0xd2c2a8,0x4b5d7a];
+    let i=0;for(let y=y0+.08;y<y1-.05;y+=.07,i++){box(.34,.012,.75+(i%3)*.12,lam(C[i%6]),x-.17,y,z-.82-(i%3)*.12,scene,false);}},
+};
+for(const d of (P.decoracao||[])) DEC[d[0]](...d.slice(1));
+
+/* ---------- câmera, vistas e botões ---------- */
+let walk=false,yaw=Math.PI/2,pitch=0,pos=new THREE.Vector3(1,-3,1.6),tgt=new THREE.Vector3(1,1.2,1.2),dist=5;
+let glass=true,glassA=.22,frontHide=false,frontA=.22,leftHide=false,leftA=.22,doorOpen=false,doorA=0,abrir=false;
+const dir=()=>new THREE.Vector3(Math.cos(pitch)*Math.cos(yaw),Math.cos(pitch)*Math.sin(yaw),Math.sin(pitch));
+function lookFrom(e,a){const d=a.clone().sub(e);yaw=Math.atan2(d.y,d.x);pitch=Math.atan2(d.z,Math.hypot(d.x,d.y));pos.copy(e);tgt.copy(a);dist=d.length();}
+function apply(){if(!walk)pos.copy(tgt).sub(dir().multiplyScalar(dist));camera.position.copy(pos);camera.lookAt(pos.clone().add(dir()));}
+const row=$('#row'), press=(b,on)=>b.setAttribute('aria-pressed',on);
+function tog(id,label){const b=document.createElement('button');b.className='tog';b.id=id;b.textContent=label;press(b,false);row.appendChild(b);return b;}
+const tTour=tog('tTour','▶ Tour automático'), tWalk=tog('tWalk','🚶 Caminhar dentro');
+const tOpen=P.portas&&P.portas.length?tog('tOpen',P.textoPortas||'Abrir portas'):null;
+const tGlass=tog('tGlass','Paredes transparentes'), tFront=tog('tFront','Esconder parede da frente'), tLeft=tog('tLeft','Esconder parede esquerda'), tDoor=tog('tDoor','Abrir porta');
+const pad=$('#pad'), hint=$('#hint');
+function setWalk(on){if(on&&!walk){pos.copy(camera.position);if(pos.z>2.2||pos.z<1)pos.z=1.6;}
+  if(!on&&walk){tgt.copy(pos).add(dir().multiplyScalar(2.5));dist=2.5;}
+  walk=on;press(tWalk,on);pad.classList.toggle('show',on);camera.fov=on?80:55;camera.updateProjectionMatrix();
+  hint.innerHTML=on?'Arraste para olhar em volta · <b>▲▼</b> andar · <b>◀▶</b> virar':'Arraste para girar · pinça ou roda para aproximar';}
+function setOpen(on){abrir=on;if(tOpen){press(tOpen,on);tOpen.textContent=on?(P.textoPortasFechar||'Fechar portas'):(P.textoPortas||'Abrir portas');}}
+function setGlass(on){glass=on;press(tGlass,on);}
+function setFront(h){frontHide=h;press(tFront,h);tFront.textContent=h?'Mostrar parede da frente':'Esconder parede da frente';}
+function setLeft(h){leftHide=h;press(tLeft,h);tLeft.textContent=h?'Mostrar parede esquerda':'Esconder parede esquerda';}
+function setDoor(on){doorOpen=on;press(tDoor,on);tDoor.textContent=on?'Fechar porta':'Abrir porta';}
+tWalk.onclick=()=>{stopTour();fly=null;setWalk(!walk);};
+if(tOpen)tOpen.onclick=()=>{stopAnim();setOpen(!abrir);};
+tGlass.onclick=()=>setGlass(!glass); tFront.onclick=()=>setFront(!frontHide); tLeft.onclick=()=>setLeft(!leftHide); tDoor.onclick=()=>setDoor(!doorOpen);
+
+const VIEWS=P.vistas, chips=$('#chips');
+chips.innerHTML=VIEWS.map((v,i)=>`<button class="chip" data-i="${i}">${v.n}</button>`).join('');
+let fly=null, anim=null;
+function stopAnim(){if(anim){clearInterval(anim);anim=null;}}
+function startAnim(){let i=0;anim=setInterval(()=>setOpen(i++%2===0),1900);}
+function goView(i,instant){const v=VIEWS[i];
+  [...chips.children].forEach((c,j)=>c.classList.toggle('on',j===i));chips.children[i].scrollIntoView({block:'nearest',inline:'nearest'});
+  setWalk(!!v.walk);stopAnim();setOpen(!!v.abrir);setGlass(v.g!==false);setFront(!!v.h);setLeft(!!v.he);setDoor(!!v.d);if(v.anim)startAnim();
+  const E=new THREE.Vector3(...v.e),T=new THREE.Vector3(...v.t);
+  if(instant||matchMedia('(prefers-reduced-motion: reduce)').matches){lookFrom(E,T);fly=null;return;}
+  fly={t:0,fromE:camera.position.clone(),fromT:camera.position.clone().add(dir()),toE:E,toT:T};}
+chips.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b){stopTour();goView(+b.dataset.i);}});
+let tour=null;
+function stopTour(){if(tour){clearTimeout(tour);tour=null;press(tTour,false);tTour.textContent='▶ Tour automático';}}
+function stepTour(k){goView(k);tour=setTimeout(()=>stepTour((k+1)%VIEWS.length),VIEWS[k].ms||4500);}
+tTour.onclick=()=>{if(tour)stopTour();else{press(tTour,true);tTour.textContent='■ Parar tour';stepTour(0);}};
+
+/* ---------- caminhar: área livre (retângulos) + passagem pela porta ---------- */
+function canBe(x,y){
+  if(y<R.y0-W-.2) return x>-6&&x<8&&y>-8;
+  if(y<R.y0+.05) return doorA>1.2&&x>dx0+.12&&x<dx1-.12;
+  if(P.grade){const G=P.grade,i=Math.floor((x-G.x0)/G.s),j=Math.floor((y-G.y0)/G.s);return i>=0&&j>=0&&i<G.nx&&j<G.ny&&G.b.charCodeAt(j*G.nx+i)===49;}
+  return (P.livre||[]).some(r=>x>=r[0]&&x<=r[2]&&y>=r[1]&&y<=r[3]);
+}
+function move(fw,side){const f=new THREE.Vector3(Math.cos(yaw),Math.sin(yaw),0),s=new THREE.Vector3(Math.sin(yaw),-Math.cos(yaw),0);
+  const nx=pos.x+f.x*fw+s.x*side,ny=pos.y+f.y*fw+s.y*side;
+  if(canBe(nx,ny)){pos.x=nx;pos.y=ny;}else if(canBe(nx,pos.y))pos.x=nx;else if(canBe(pos.x,ny))pos.y=ny;}
+const keys={};addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;});addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});
+const held={};
+pad.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;
+  b.addEventListener('pointerdown',e=>{e.preventDefault();held[k]=true;stopTour();fly=null;});
+  for(const ev of['pointerup','pointerleave','pointercancel'])b.addEventListener(ev,()=>{held[k]=false;});});
+const pts=new Map();let pinch=0;const el=renderer.domElement;
+el.addEventListener('pointerdown',e=>{el.setPointerCapture(e.pointerId);pts.set(e.pointerId,{x:e.clientX,y:e.clientY});stopTour();fly=null;});
+el.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const p=pts.get(e.pointerId),ddx=e.clientX-p.x,ddy=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;
+  if(pts.size===1){const k=walk?.0042:.0065;yaw+=(walk?ddx:-ddx)*k;pitch=Math.max(-1.5,Math.min(1.5,pitch+(walk?ddy:-ddy)*k));}
+  else if(pts.size===2){const[a,b]=[...pts.values()],d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinch){const r=d/pinch;if(walk)move((r-1)*1.2,0);else dist=Math.max(.6,Math.min(25,dist/r));}pinch=d;}});
+const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=0;};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+el.addEventListener('wheel',e=>{e.preventDefault();stopTour();fly=null;if(walk)move(-e.deltaY*.002,0);else dist=Math.max(.6,Math.min(25,dist*Math.exp(e.deltaY*.001)));},{passive:false});
+function resize(){const w=host.clientWidth,h=host.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();if(typeof apply==="function"&&!fly){camera.position.copy(pos);renderer.render(scene,camera);}}
+new ResizeObserver(resize).observe(host);resize();
+
+let last=performance.now();const ease=(a,g,dt)=>a+(g-a)*Math.min(1,dt*3.5);
+function step(now,draw=true){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=Math.max(last,now);
+  glassA=ease(glassA,glass?.22:1,dt);
+  for(const m of glassMats){const t=glassA<.99;m.transparent=t;m.opacity=glassA;m.depthWrite=!t;}
+  frontA=ease(frontA,frontHide?0:glassA,dt);frontG.visible=frontA>.02;
+  for(const m of frontMats){const t=frontA<.99;m.transparent=t;m.opacity=frontA;m.depthWrite=!t;}
+  leftA=ease(leftA,leftHide?0:glassA,dt);wallLM.visible=leftA>.02;{const t=leftA<.99;wallL.transparent=t;wallL.opacity=leftA;wallL.depthWrite=!t;}
+  doorA=ease(doorA,doorOpen?Math.PI*.5:0,dt);hinge.rotation.z=sgn*doorA;
+  for(const k in moving){const o=moving[k];o.v=ease(o.v,abrir?1:0,dt);
+    if(o.p.tipo==='correr'){o.g.position.set(o.p.desloc[0]*o.v,o.p.desloc[1]*o.v,0);}
+    else if(o.p.tipo==='abrir'){o.g.rotation.z=(o.p.sentido||1)*o.v*1.75;}
+    else{o.g.rotation.z=0;}}
+  if(fly){fly.t=Math.min(1,fly.t+dt/1.6);const s=fly.t<.5?2*fly.t*fly.t:1-Math.pow(-2*fly.t+2,2)/2;
+    lookFrom(fly.fromE.clone().lerp(fly.toE,s),fly.fromT.clone().lerp(fly.toT,s));if(fly.t>=1)fly=null;
+    camera.position.copy(pos);camera.lookAt(pos.clone().add(dir()));}
+  else{if(walk){const sp=1.1*dt,tr=1.6*dt;
+      if(held.f||keys.w||keys.arrowup)move(sp,0);if(held.b||keys.s||keys.arrowdown)move(-sp,0);
+      if(keys.a)move(0,-sp);if(keys.d)move(0,sp);if(held.tl||keys.arrowleft)yaw+=tr;if(held.tr||keys.arrowright)yaw-=tr;}
+    apply();}
+  if(draw)renderer.render(scene,camera);}
+function frame(now){step(now);requestAnimationFrame(frame);}
+const q=new URLSearchParams(location.search);
+goView(q.has("v")?+q.get("v"):0,true);
+if(q.has("snap")){for(let i=1;i<=+q.get("snap");i++)step(last+20,i==+q.get("snap"));}else{apply();renderer.render(scene,camera);}
+requestAnimationFrame(frame);
+if(q.has('snap'))$('#load').style.display='none';setTimeout(()=>$('#load').classList.add('done'),q.has('v')?0:600);
+}
+</script>
+</body>
+</html>
