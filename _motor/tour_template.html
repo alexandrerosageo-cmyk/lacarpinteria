@@ -182,8 +182,23 @@ const DEC={
     rod([0,0,.08],[0,0,.43],.026,cr,g);box(.5,.48,.08,es,-.25,-.26,.43,g,false);
     box(.06,.05,.2,pr,-.03,.19,.45,g,false);box(.46,.06,.56,es,-.23,.2,.6,g,false);
     for(const s of[-1,1]){box(.03,.03,.17,pr,s*.24-.015,-.02,.51,g,false);box(.06,.26,.03,pr,s*.24-.03,-.15,.68,g,false);}},
+  painel(x,y,z,w,d,h,cor=0xd9d4cb){const cv=document.createElement('canvas');cv.width=512;cv.height=Math.round(512*h/w);const c=cv.getContext('2d');
+    c.fillStyle='#'+cor.toString(16).padStart(6,'0');c.fillRect(0,0,cv.width,cv.height);c.fillStyle='rgba(60,55,50,.55)';const st=cv.width*.025/w;
+    for(let yy=st/2;yy<cv.height;yy+=st)for(let xx=st/2;xx<cv.width;xx+=st){c.beginPath();c.arc(xx,yy,st*.17,0,7);c.fill();}
+    const t=new THREE.CanvasTexture(cv);const mf=new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide}),ml=lam(cor);
+    const g=new THREE.BoxGeometry(w,d,h),m=new THREE.Mesh(g,[ml,ml,mf,mf,ml,ml]);m.position.set(x+w/2,y+d/2,z+h/2);scene.add(m);
+    m.add(new THREE.LineSegments(new THREE.EdgesGeometry(g),edge));},
+  etiqueta(x,y,z,txt,larg=.9){const cv=document.createElement('canvas');cv.width=1024;cv.height=128;const c=cv.getContext('2d');
+    c.fillStyle='rgba(31,58,46,.92)';c.beginPath();c.roundRect?c.roundRect(4,4,1016,120,40):c.rect(4,4,1016,120);c.fill();
+    c.fillStyle='#fff';let fs=48;do{c.font='600 '+fs+'px Poppins, sans-serif';fs-=2;}while(c.measureText(txt).width>930&&fs>16);c.textAlign='center';c.textBaseline='middle';c.fillText(txt,512,66);
+    const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),depthTest:false,transparent:true}));
+    sp.scale.set(larg,larg/8,1);sp.position.set(x,y,z);sp.renderOrder=10;scene.add(sp);},
 };
 for(const d of (P.decoracao||[])) DEC[d[0]](...d.slice(1));
+/* malhas do SketchUp (objetos ilustrativos, vértices inteiros × s + o) */
+for(const mm of (P.malhas||[])){const g=new THREE.BufferGeometry(),pos=new Float32Array(mm.f.length*3);
+  for(let i=0;i<mm.f.length;i++){const k=mm.f[i]*3;for(let q=0;q<3;q++)pos[i*3+q]=mm.v[k+q]*mm.s+mm.o[q];}
+  g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.computeVertexNormals();scene.add(new THREE.Mesh(g,lam(mm.c)));}
 
 /* ---------- câmera, vistas e botões ---------- */
 let walk=false,yaw=Math.PI/2,pitch=0,pos=new THREE.Vector3(1,-3,1.6),tgt=new THREE.Vector3(1,1.2,1.2),dist=5;
