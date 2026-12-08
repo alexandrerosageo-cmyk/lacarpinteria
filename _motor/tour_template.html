@@ -134,11 +134,12 @@ box(D.vao,W,R.h-D.alt,wallF,dx0,R.y0-W,D.alt,frontG);
 const hinge=new THREE.Group(); hinge.position.set(D.dobradica==='dir'?dx1-.05:dx0+.05,R.y0-.03,0); frontG.add(hinge);
 const leaf=new THREE.Group(); hinge.add(leaf); const L=.80, sgn=D.dobradica==='dir'?-1:1;
 leaf.scale.x=sgn;
-box(.08,.04,2.10,doorMat,0,0,0,leaf); box(.08,.04,2.10,doorMat,L-.08,0,0,leaf);
-box(L-.16,.04,.15,doorMat,.08,0,0,leaf); box(L-.16,.04,.10,doorMat,.08,0,2.00,leaf);
+const DH=D.alt||2.10;
+box(.08,.04,DH,doorMat,0,0,0,leaf); box(.08,.04,DH,doorMat,L-.08,0,0,leaf);
+box(L-.16,.04,.15,doorMat,.08,0,0,leaf); box(L-.16,.04,.10,doorMat,.08,0,DH-.10,leaf);
 const slatG=new THREE.BoxGeometry(L-.16,.048,.008);
-for(let z=.19;z<1.99;z+=.035){const s=new THREE.Mesh(slatG,doorMat);s.position.set(L/2,.02,z);s.rotation.x=-Math.PI/4;leaf.add(s);}
-box(.02,.12,.02,lam(0x2b2b2b),L-.07,-.04,1.02,leaf);
+for(let z=.19;z<DH-.11;z+=.035){const s=new THREE.Mesh(slatG,doorMat);s.position.set(L/2,.02,z);s.rotation.x=-Math.PI/4;leaf.add(s);}
+box(.02,.12,.02,lam(0x2b2b2b),L-.07,-.04,DH*.49,leaf);
 // batente
 box(.03,W+.01,D.alt,lam(0xe9e7e2),dx0,R.y0-W-.005,0,frontG); box(.03,W+.01,D.alt,lam(0xe9e7e2),dx1-.03,R.y0-W-.005,0,frontG);
 
@@ -171,6 +172,16 @@ const DEC={
     rod([x,y,z+.16],[x+.02,y+.05,z+.95],.014,lam(0x9aa0a6));},
   cabide(x,y0,y1,z){rod([x,y0,z],[x,y1,z],.012,M.alu);const C=[0x2f4858,0xb7a58b,0x9e3d3d,0x6d7f5b,0xd2c2a8,0x4b5d7a];
     let i=0;for(let y=y0+.08;y<y1-.05;y+=.07,i++){box(.34,.012,.75+(i%3)*.12,lam(C[i%6]),x-.17,y,z-.82-(i%3)*.12,scene,false);}},
+  cabideX(y,x0,x1,z,L=.55){rod([x0,y,z],[x1,y,z],.012,M.alu);const C=[0x2f4858,0xb7a58b,0x9e3d3d,0x6d7f5b,0xd2c2a8,0x4b5d7a,0x3a3a3a];
+    for(const xx of[x0+.03,x1-.03])rod([xx,y,z],[xx,y,z+.06],.008,M.alu);
+    let i=0;for(let x=x0+.07;x<x1-.04;x+=.075,i++){const l=L-(i%3)*.05,c=lam(C[i%7]);box(.02,.36,.035,lam(0x8a6a4a),x-.01,y-.18,z-.05,scene,false);
+      box(.045,.38,l,c,x-.022,y-.19,z-.05-l,scene,false);box(.05,.14,.05,c,x-.025,y-.07,z-.075,scene,false);}},
+  cadeira(x,y,rot=0){const g=new THREE.Group();g.position.set(x,y,0);g.rotation.z=rot;scene.add(g);const pr=lam(0x2a2a2a),es=lam(0x3a3f44),cr=lam(0x9aa0a6);
+    for(let i=0;i<5;i++){const a=Math.PI/2+i*2*Math.PI/5,ex=Math.cos(a)*.3,ey=Math.sin(a)*.3;rod([0,0,.08],[ex,ey,.06],.016,pr,g);
+      const w=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),pr);w.position.set(ex,ey,.03);g.add(w);}
+    rod([0,0,.08],[0,0,.43],.026,cr,g);box(.5,.48,.08,es,-.25,-.26,.43,g,false);
+    box(.06,.05,.2,pr,-.03,.19,.45,g,false);box(.46,.06,.56,es,-.23,.2,.6,g,false);
+    for(const s of[-1,1]){box(.03,.03,.17,pr,s*.24-.015,-.02,.51,g,false);box(.06,.26,.03,pr,s*.24-.03,-.15,.68,g,false);}},
 };
 for(const d of (P.decoracao||[])) DEC[d[0]](...d.slice(1));
 
