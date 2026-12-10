@@ -1185,15 +1185,26 @@ B(bx0+20,bx1-20,540,600,700,2070,M.plaid);B(bx0-10,bx0+20,250,600,700,2070,M.pla
 [[600,1260],[1340,2000]].forEach(([a,b])=>{const p=new THREE.Mesh(new THREE.BoxGeometry(b-a,140,420),M.pillow);p.position.set((a+b)/2,620,280);p.rotation.x=-0.35;p.castShadow=true;sc.add(p);});
 // ---- painel TV + gaveteiro (parede z=RL) ----
 const cx=1300,gx0=cx-800,gx1=cx+800,zw=RL;
-B(gx0,gx1,752,770,zw-390,zw,HOR);B(gx0,gx0+18,400,752,zw-390,zw,VERTX);B(gx1-18,gx1,400,752,zw-390,zw,VERTX);B(gx0+18,gx1-18,400,418,zw-372,zw,M.white);B(cx-9,cx+9,418,752,zw-372,zw,M.white);
+// geometria do STL do Alexandre (Clandio painel): x=prof. a partir da parede (1099), y=comprimento (5998), z=altura (+400 do piso)
+function H(x0,x1,y0,y1,z0,z1,m,opt){return B(gx0+(y0-5998),gx0+(y1-5998),400+z0,400+z1,zw-(x1-1099),zw-(x0-1099),m,opt);}
+const LATY=F(M.freV,M.freV,M.edge,M.edge,M.edge,M.edge);
+H(1099,1489,5998,6016,0,370,LATY);H(1099,1489,7580,7598,0,370,LATY); // laterais Freijó
+H(1117,1489,6016,7580,352,370,HOR); // tampo Freijó entre as laterais
+H(1099,1469,6016,7580,18,36,M.white); // base
+H(1099,1117,6016,7580,272,352,M.white); // travessa traseira
+H(1099,1469,6016,7580,0,18,M.dark); // sombra sob a base
+H(1117,1469,6793,6803,36,352,M.white); // divisória
+H(1117,1135,5998,7598,370,1530,M.panna); // painel Panna 1600 x 1160
 const gav=[];
-[[gx0+21,cx-2],[cx+2,gx1-21]].forEach(([a,b])=>{const g=new THREE.Group();sc.add(g);gav.push(g);
- B(a,b,403,749,zw-390,zw-372,M.panna,{parent:g});B(a+20,b-20,430,630,zw-370,zw-50,M.white,{parent:g});});
-B(gx0+18,gx1-18,418,752,zw-30,zw-20,M.dark);
-B(gx0,gx1,770,1930,zw-38,zw-20,M.panna);
+[[6018,6797],[6799,7578]].forEach(([y0,y1])=>{const g=new THREE.Group();sc.add(g);gav.push(g);const o={parent:g};
+ H(1469,1487,y0,y1,0,350,M.panna,o); // frente Panna 779 x 350
+ const by0=y0+11,by1=y1-11;
+ H(1142,1469,by0,by0+15,54,257,M.white,o);H(1142,1469,by1-15,by1,54,257,M.white,o);
+ H(1142,1157,by0+15,by1-15,54,257,M.white,o);H(1454,1469,by0+15,by1-15,54,257,M.white,o);
+ H(1157,1454,by0+15,by1-15,54,60,M.white,o);});
 B(cx-550,cx+550,980,1620,zw-85,zw-50,M.tv);
 const scr=new THREE.Mesh(new THREE.PlaneGeometry(1086,626),S({color:'#1d222a',roughness:.12,metalness:.5}));scr.position.set(cx,1300,zw-85.5);scr.rotation.y=Math.PI;sc.add(scr);
-const vaso=new THREE.Mesh(new THREE.CylinderGeometry(55,45,180,40),S({color:'#5d6b5a',roughness:.6}));vaso.position.set(gx0+130,860,zw-200);vaso.castShadow=true;sc.add(vaso);
+const vaso=new THREE.Mesh(new THREE.CylinderGeometry(55,45,180,40),S({color:'#5d6b5a',roughness:.6}));vaso.position.set(gx0+130,860,zw-220);vaso.castShadow=true;sc.add(vaso);
 B(gx1-360,gx1-140,770,805,zw-330,zw-120,S({color:'#c9b9a0'}));
 // luz
 sc.add(new THREE.HemisphereLight('#ffffff','#a89a86',0.55));sc.add(new THREE.AmbientLight('#ffffff',.25));
@@ -1226,7 +1237,7 @@ function resize(){r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerH
 const q=new URLSearchParams(location.search);go(+(q.get('v')||0),true);
 function loop(now){requestAnimationFrame(loop);
  if(anim){let k=Math.min(1,(now-anim.s)/1100);k=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;cam.position.lerpVectors(anim.p0,anim.p1,k);ctl.target.lerpVectors(anim.t0,anim.t1,k);if(k>=1)anim=null;}
- gOpen+=(gT-gOpen)*0.12;gav.forEach(g=>g.position.z=-300*gOpen);
+ gOpen+=(gT-gOpen)*0.12;gav.forEach(g=>g.position.z=-280*gOpen);
  ctl.update();const c=cam.position;walls.forEach(w=>{const out=w.n.s<0?(c[w.n.a]<w.n.v):(c[w.n.a]>w.n.v);const inSac=w.n===W3&&c.x>-SW&&c.y<PH&&c.z>-20&&c.z<RL;w.m.visible=!(autoHide&&out&&!inSac);});
  r.render(sc,cam);}
 requestAnimationFrame(loop);setTimeout(()=>document.getElementById('load').classList.add('done'),300);window.done=true;
