@@ -54,7 +54,7 @@ h1{margin:1px 0 0;font-size:18px;line-height:1.15;font-weight:700;color:var(--fl
 <div class="top">
   <div class="card brand"><svg><use href="#lc"/></svg><div><p class="bn">La Carpintería</p><h1 id="ttl"></h1><p class="sub" id="sub"></p></div></div>
   <div class="rt"><a class="wa" id="wa" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="#fff"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2s.2-1.1.1-1.2l-.4-.2z"/></svg><span>Falar no WhatsApp</span></a>
-  <div class="card" id="hint">Arraste para girar · pinça ou roda para aproximar</div></div>
+  <div class="card" id="hint">Arraste para girar · pinça ou roda para aproximar · toque nas portas do armário para abrir</div></div>
 </div>
 <div class="bot"><div class="chips" id="chips"></div><div class="row" id="row"></div></div>
 <div class="pad" id="pad">
@@ -234,7 +234,7 @@ const pad=$('#pad'), hint=$('#hint');
 function setWalk(on){if(on&&!walk){pos.copy(camera.position);if(pos.z>2.2||pos.z<1)pos.z=1.6;}
   if(!on&&walk){tgt.copy(pos).add(dir().multiplyScalar(2.5));dist=2.5;}
   walk=on;press(tWalk,on);pad.classList.toggle('show',on);camera.fov=on?80:55;camera.updateProjectionMatrix();
-  hint.innerHTML=on?'Arraste para olhar em volta · <b>▲▼</b> andar · <b>◀▶</b> virar':'Arraste para girar · pinça ou roda para aproximar';}
+  hint.innerHTML=on?'Arraste para olhar em volta · <b>▲▼</b> andar · <b>◀▶</b> virar':'Arraste para girar · pinça ou roda para aproximar · toque nas portas do armário para abrir';}
 function setOpen(on){abrir=on===true?1:(on||0);if(tOpen){press(tOpen,!!abrir);tOpen.textContent=abrir===1?'↔ Correr para o outro lado':abrir?(P.textoPortasFechar||'Fechar portas'):(P.textoPortas||'Abrir portas');}}
 function setGlass(on){glass=on;press(tGlass,on);}
 function setFront(h){frontHide=h;press(tFront,h);tFront.textContent=h?'Mostrar parede da frente':'Esconder parede da frente';}
